@@ -1,0 +1,73 @@
+-- Teleports the player (and their vehicle) to a random store from your 54 bookmarked coordinates.
+local STORES = {
+    { name = "Store 1",  x = -1997.633, y = -5333.084, z = 6.240,   heading = 5.3143 },
+    { name = "Store 2",  x = -423.021,  y = 1626.226,  z = 4.012,   heading = 3.9279 },
+    { name = "Store 3",  x = -1015.697, y = 1427.280,  z = 4.678,   heading = 3.8219 },
+    { name = "Store 4",  x = 1719.507,  y = -150.329,  z = 4.036,   heading = 3.1838 },
+    { name = "Store 5",  x = 1703.909,  y = -152.155,  z = 3.599,   heading = 3.7514 },
+    { name = "Store 6",  x = -6418.742, y = -6343.622, z = 2.750,   heading = 6.0122 },
+    { name = "Store 7",  x = -1251.001, y = 645.368,   z = 3.219,   heading = 3.5422 },
+    { name = "Store 8",  x = -306.523,  y = 4239.312,  z = 5.429,   heading = 0.3478 },
+    { name = "Store 9",  x = -399.278,  y = 1677.352,  z = 3.207,   heading = 5.5512 },
+    { name = "Store 10", x = 1788.566,  y = 1311.519,  z = 3.897,   heading = 3.0444 },
+    { name = "Store 11", x = -2556.935, y = -3367.423, z = 9.424,   heading = 5.3461 },
+    { name = "Store 12", x = -211.100,  y = 2238.045,  z = 3.129,   heading = 3.2286 },
+    { name = "Store 13", x = -1767.537, y = -2498.366, z = 4.988,   heading = 3.5812 },
+    { name = "Store 14", x = 1447.562,  y = 1319.002,  z = 3.008,   heading = 5.9455 },
+    { name = "Store 15", x = 1454.442,  y = 1290.806,  z = 3.217,   heading = 3.4047 },
+    { name = "Store 16", x = -1310.984, y = 2898.457,  z = 11.448,  heading = 0.0200 },
+    { name = "Store 17", x = -6744.702, y = 4039.326,  z = 3.895,   heading = 4.0458 },
+    { name = "Store 18", x = -6188.390, y = 4519.148,  z = 14.947,  heading = 1.0618 },
+    { name = "Store 19", x = -1104.857, y = 6481.288,  z = 30.633,  heading = 5.9244 },
+    { name = "Store 20", x = -2001.085, y = -5353.070, z = 6.256,   heading = 4.6403 },
+    { name = "Store 21", x = 1554.469,  y = 1263.350,  z = 3.507,   heading = 4.6557 },
+    { name = "Store 22", x = -2574.412, y = -3551.088, z = 9.284,   heading = 4.8371 },
+    { name = "Store 23", x = 1841.900,  y = 1308.904,  z = 4.102,   heading = 2.1955 },
+    { name = "Store 24", x = -657.396,  y = 1215.776,  z = 3.030,   heading = 3.3229 },
+    { name = "Store 25", x = -1214.378, y = 17.103,    z = 1.078,   heading = 2.7165 },
+    { name = "Store 26", x = -1659.665, y = -2079.501, z = 5.161,   heading = 5.7757 },
+    { name = "Store 27", x = -2001.907, y = -5350.742, z = 6.256,   heading = 6.2224 },
+    { name = "Store 28", x = -6890.788, y = 275.485,   z = 14.339,  heading = 5.6753 },
+    { name = "Store 29", x = -1057.611, y = 1394.335,  z = 4.730,   heading = 1.4500 },
+    { name = "Store 30", x = -6343.004, y = 3365.014,  z = 5.930,   heading = 1.9160 },
+    { name = "Store 31", x = -1650.128, y = -2365.954, z = 5.027,   heading = 2.9632 },
+    { name = "Store 32", x = -390.119,  y = 1539.830,  z = 3.133,   heading = 0.8929 },
+    { name = "Store 33", x = -1790.186, y = -2469.899, z = 5.007,   heading = 0.3667 },
+    { name = "Store 34", x = -4847.675, y = -3379.904, z = 3.235,   heading = 0.7683 },
+    { name = "Store 35", x = -3159.199, y = 6972.462,  z = 139.797, heading = 1.5742 },
+    { name = "Store 36", x = -1289.390, y = 398.959,   z = 2.291,   heading = 3.1719 },
+    { name = "Store 37", x = -334.448,  y = 2258.994,  z = 3.067,   heading = 0.1182 },
+    { name = "Store 38", x = -282.241,  y = 171.052,   z = 3.384,   heading = 1.5131 },
+    { name = "Store 39", x = -890.980,  y = -1031.064, z = 7.708,   heading = 5.8930 },
+    { name = "Store 40", x = 1606.019,  y = 233.520,   z = 15.021,  heading = 2.0449 },
+    { name = "Store 41", x = -688.082,  y = -834.921,  z = 3.307,   heading = 0.5465 },
+    { name = "Store 42", x = -1126.140, y = 6472.485,  z = 31.582,  heading = 0.9882 },
+    { name = "Store 43", x = -2263.438, y = -5267.526, z = 3.988,   heading = 4.2888 },
+    { name = "Store 44", x = -233.673,  y = 2320.949,  z = 3.188,   heading = 3.2961 },
+    { name = "Store 45", x = 1736.387,  y = 580.211,   z = 3.310,   heading = 4.6438 },
+    { name = "Store 46", x = -1010.762, y = 1491.090,  z = 4.530,   heading = 4.6069 },
+    { name = "Store 47", x = -1251.270, y = 645.440,   z = 3.219,   heading = 3.5123 },
+    { name = "Store 48", x = -1026.570, y = -1010.988, z = 36.532,  heading = 1.5336 },
+    { name = "Store 49", x = -2556.457, y = -3368.249, z = 9.424,   heading = 4.7216 },
+    { name = "Store 50", x = -6763.382, y = -100.609,  z = 7.903,   heading = 6.0668 },
+    { name = "Store 51", x = -2659.429, y = 4155.484,  z = 23.816,  heading = 5.2765 },
+    { name = "Store 52", x = -6228.729, y = -781.643,  z = 7.796,   heading = 2.8596 },
+    { name = "Store 53", x = 157.575,   y = 4036.481,  z = 4.618,   heading = 3.2952 },
+    { name = "Store 54", x = -1124.604, y = 1321.218,  z = 5.519,   heading = 6.0428 },
+}
+
+chaos.effect{
+    name = "Teleport to Random Store",
+    category = "Teleport",
+    type = "instant",
+    desc = "Teleports you to one of 54 stores across Leonida.",
+    start = function()
+        if not chaos.canTeleport() then return end
+
+        local spot = STORES[math.random(#STORES)]
+        chaos.teleport(
+            chaos.vec(spot.x, spot.y, spot.z),
+            { heading = spot.heading, name = spot.name, mode = "ground" }
+        )
+    end,
+}
